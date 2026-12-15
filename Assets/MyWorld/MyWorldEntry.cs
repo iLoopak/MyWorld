@@ -1,19 +1,22 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
 namespace MyWorld {
     public sealed class MyWorldEntry : MonoBehaviour {
         Material masonry, glass;
+        readonly List<MyWorldTownPaving.Frontage> frontages=new List<MyWorldTownPaving.Frontage>();
         MyWorldSurface surface;
         MyWorldMotion motion;
         GUIStyle controls;
         float hudSince;
         static bool Has(string arg) => Array.IndexOf(Environment.GetCommandLineArgs(),arg)>=0;
         void Start() {
-            surface=MyWorldSurface.Build(transform);
+            surface=MyWorldSurface.Build(transform, deferTownPaving:true);
             BuildStreet();
+            surface.CompleteTownPaving(Has("-legacyTownPaving") ? Array.Empty<MyWorldTownPaving.Frontage>() : frontages);
             if (!Has("-graybox")) MyWorldNature.Dress(surface);
             Physics.SyncTransforms();
             if(Has("-worldProof")) {
@@ -57,6 +60,9 @@ namespace MyWorld {
             Place("Dum", 12.1f, 13f,91);
             Place("Dum", 12.7f, -2f,86);
             Place("Dum", 14.5f, 31.5f,94);
+            Place("Radnice", -42.35f, 12f,-90);
+            Place("RohovyDum", 12.8f, -19.5f,90);
+            Place("Studna", -25f, 17f,-22);
         }
         void Place(string name, float x,float z,float yaw) {
             var prefab=Resources.Load<GameObject>("MyWorld/Buildings/"+name);
@@ -76,9 +82,15 @@ namespace MyWorld {
                 }
                 r.sharedMaterials=m;
             }
-            // Entire facade footprint is solid, never make the painted doors enterable.
-            Vector2 size=name=="Hostinec"?new Vector2(16,10):(name=="Pekarna"||name=="Dum")?new Vector2(10,9):new Vector2(11,9);
-            var col=go.AddComponent<BoxCollider>();col.center=new Vector3(0,2.65f,0);col.size=new Vector3(size.x,5.3f,size.y);
+            // Doors remain closed; recessed thresholds keep their measured treads.
+            if(MyWorldTownPaving.Profile(name,out var profile))
+                frontages.Add(MyWorldTownPaving.Register(name,profile,go.transform,surface.transform));
+            else
+            {
+                Vector2 size=name=="Studna"?new Vector2(1.7f,1.7f):new Vector2(11,9);
+                float height=name=="Studna"?1.5f:5.3f;
+                var col=go.AddComponent<BoxCollider>();col.center=new Vector3(0,height*.5f,0);col.size=new Vector3(size.x,height,size.y);
+            }
         }
         IEnumerator Proof() {
             yield return null;
@@ -121,11 +133,15 @@ namespace MyWorld {
                 oldTrail=tp;
             }
             Debug.Log($"MYWORLD TRAIL {surface.TrailLength:F1} m; {trailSamples} probes; misses {trailMisses}; max grade {trailSlope:P1}.");
+            bool townCollider=TownPhysics();
             bool motionPassed=MotionProof();
             var cam=new GameObject("Proof camera").AddComponent<Camera>();
             cam.fieldOfView=61;cam.nearClipPlane=.13f;cam.farClipPlane=3200;
             try {
                 Shoot(cam,"01-town",new Vector3(1.5f,3.15f,-22f),new Vector3(-3.2f,2.9f,13.2f));
+                Shoot(cam,"08-town-paving",new Vector3(4.12f,2.19f,-17f),new Vector3(-8.1f,1.43f,-8.6f));
+                Shoot(cam,"09-door-approaches",new Vector3(2.4f,2.20f,-5.7f),new Vector3(8.05f,1.15f,1.1f));
+                Shoot(cam,"10-square-paving",new Vector3(-7.3f,2.12f,6.3f),new Vector3(-26.9f,1.85f,15.2f));
                 var road=surface.Road(surface.Length*.51f);
                 Shoot(cam,"02-forest-road",road.position+road.rotation*new Vector3(-6,4.7f,-8),road.position+road.rotation*new Vector3(0,1.3f,24));
                 var lookout=surface.Lookout.position;
@@ -133,7 +149,7 @@ namespace MyWorld {
                 Shoot(cam,"04-island-horizon",lookout+new Vector3(0,7.3f,0),lookout+new Vector3(-550,-35,140));
                 Shoot(cam,"05-island-aerial",new Vector3(-370,285,-355),new Vector3(70,-40,320));
             }catch(Exception e){Debug.LogError(e);Application.Quit(3);yield break;}
-            bool good=missing==0&&samples>=900&&maxSlope<.17f&&trailMisses==0&&trailSamples>400&&motionPassed;
+            bool good=missing==0&&samples>=900&&maxSlope<.17f&&trailMisses==0&&trailSamples>400&&motionPassed&&townCollider;
             Debug.Log(good?"MYWORLD PROOF PASS":"MYWORLD PROOF FAIL");
             Application.Quit(good?0:4);
         }
@@ -182,6 +198,7 @@ namespace MyWorld {
             bool finished=progress>=goal&&exit&&maxSpeed>26&&maxDeviation<3.6f&&maxVerticalStep<.35f&&eyeMove<.4f;
             Debug.Log($"MYWORLD MOTION {progress:F1}/{goal:F1} m, peak {maxSpeed:F1} km/h, road offset {maxDeviation:F2} m, max vertical step {maxVerticalStep:F3} m, board eye shift {eyeMove:F3} m, stop to exit {stopToExit:F2} m, dismount {exit}: {finished}");
             finished = WalkProof(drive) && finished;
+            finished = TownWalk(drive) && finished;
             if(drive.View)drive.View.gameObject.SetActive(false);
             if(drive.Player)drive.Player.gameObject.SetActive(false);
             if(drive.Vehicle)drive.Vehicle.gameObject.SetActive(false);
@@ -221,6 +238,62 @@ namespace MyWorld {
             Debug.Log($"MYWORLD WALK {total-along:F1}/{total:F1} m; path offset {maximumOffset:F2} m; max Z-step {maximumStep:F3} m: {pass}");
             return pass;
         }
+// Optional helpers inside MyWorldEntry. Call TownPhysics() in the proof coroutine and
+// TownWalk(drive) in MotionProof after WalkProof, while still in manual walking control.
+// If you include -legacyTownPaving, leave the plot/building positions and camera exact.
+bool TownPhysics()
+{
+    if(Has("-legacyTownPaving")) return true;
+    int checkedSpots=0, failed=0;
+    foreach(var item in frontages)
+    {
+        var nose=item.Landing;
+        var street=item.Mouth(item.Profile.DoorX);
+        int n=Mathf.Max(2,Mathf.CeilToInt(Vector3.Distance(street,nose)/.14f));
+        for(int i=1;i<=n;i++)for(int k=-1;k<=1;k++)
+        {
+            var p=surface.transform.TransformPoint(Vector3.Lerp(street,nose,(float)i/n)+item.Across*(k*.33f));
+            checkedSpots++;
+            if(!Physics.Raycast(p+Vector3.up*1.1f,Vector3.down,out var h,1.3f,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) ||
+                Mathf.Abs(h.point.y-p.y)>.006f)failed++;
+        }
+    }
+    Debug.Log($"MYWORLD TOWN COLLIDER {checkedSpots} probes; errors {failed}.");
+    return failed==0;
+}
+bool TownWalk(MyWorldMotion drive)
+{
+    if(Has("-legacyTownPaving")) return true;
+    int checkedDoors=0,failed=0;
+    foreach(var item in frontages)
+    {
+        var facing=-item.Out;
+        var origin=item.Mouth(item.Profile.DoorX)+item.Out*.6f;
+        var nose=item.Landing;
+        if(!drive.TeleportWalkerForProof(surface.transform.TransformPoint(origin),facing))
+        {failed++;continue;}
+        // Walk from the ordinary sidewalk up onto the exterior apron/first treads.
+        // Old buildings don't have a proper alcove, so don't try to cross the real wall.
+        var stop=item.Local(item.Profile.DoorX,item.Profile.Nose.Y,
+            Mathf.Max(item.Profile.Nose.Front+.09f,item.Profile.ClosedFace-.36f));
+        stop=surface.transform.TransformPoint(stop);
+        int n=Mathf.CeilToInt((Vector3.Distance(origin,nose)/1.8f+3)*60);
+        for(int i=0;i<n;i++)
+        {
+            var d=drive.Player.position-stop;
+            d.y=0;
+            if(d.sqrMagnitude<=.12f*.12f)break;
+            drive.WalkToward(stop,1f/60);
+        }
+        var error=drive.Player.position-stop;error.y=0;
+        checkedDoors++;
+        if(error.sqrMagnitude>.12f*.12f)failed++;
+    }
+    Debug.Log($"MYWORLD TOWN WALK {checkedDoors} doors; errors {failed}.");
+    return failed==0;
+}
+
         void Shoot(Camera cam,string name,Vector3 eye,Vector3 target) {
             string dir=Path.Combine(Directory.GetCurrentDirectory(),"Captures");
             Directory.CreateDirectory(dir);

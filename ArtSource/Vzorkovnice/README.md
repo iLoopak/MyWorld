@@ -28,3 +28,8 @@ První tři náhledy jsou ze studia v Blenderu, další přímo z Unity. Scény 
 1. **Vyber nejbližší existující vzor.** Nová budova má konkrétní důvod lišit se třeba střechou, osazením do svahu nebo parterem. Neopakuj stejný obchod a nápis o tři dveře dál.
 2. **Dej model vedle vzoru.** Jeden snímek ze stejného místa v Unity při běžné výšce kamery, u významných budov ještě detail vstupu. U terénu pošli i snímek z trasy nebo vyhlídky. Blender náhled potvrzuje model, ne chování ani vzhled ve hře.
 3. **Zapiš krátkou kartu:** role, nejbližší vzor, půdorys a pivot, zdroj, materiály, rozpočet LOD a výsledek kontrol importu, kontaktu se zemí a kolize. Na začátku stav **WIP**. Do vzorů přesuň až po kontrole v Unity; za schválené označ jen to, co Lukáš skutečně odsouhlasil.
+
+## 4. První doplnění návsi
+
+- [Chodníky a vstupy](Nahledy/07-pristupy-unity.jpg), [radnice a náves](Nahledy/08-naves-unity.jpg). Předběžná obrazová reference z Unity: schody dosedají na dlažbu a vstup se dá dojít pěšky. V osmi přístupech prošla kontrola povrchu i chůze skutečným ovladačem. Samotné modely zatím označené „použité v playtestu“, nikoli schválené uživatelem.
+- [Nové modely, půdorysy a export](../TOWN2-KIT.md) · [Vymezení a testy dlažby](../TOWN-PAVING.md). Zdroje v [PodlesiSquare.blend](../PodlesiSquare.blend). Starší záběr ulice ponechávám jako historii před dotažením dlažby, ne jako vzor zeleného pásu před vstupem.

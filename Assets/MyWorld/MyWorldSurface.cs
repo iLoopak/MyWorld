@@ -35,7 +35,7 @@ namespace MyWorld
         readonly Dictionary<Finish, Batch> details = new Dictionary<Finish, Batch>();
         Shader lit;
 
-        public static MyWorldSurface Build(Transform parent)
+        public static MyWorldSurface Build(Transform parent, bool deferTownPaving = false)
         {
             if (parent != null)
             {
@@ -45,7 +45,7 @@ namespace MyWorld
             var go = new GameObject(RootName);
             go.transform.SetParent(parent,false);
             var result = go.AddComponent<MyWorldSurface>();
-            result.Initialise();
+            result.Initialise(deferTownPaving);
             return result;
         }
 
@@ -68,7 +68,7 @@ namespace MyWorld
             return path.Project(x,z).gap>=c && river.Project(x,z).gap>=c+.9f;
         }
 
-        void Initialise()
+        void Initialise(bool deferTownPaving)
         {
             lit = Shader.Find("Universal Render Pipeline/Lit");
             if (!lit) lit = Shader.Find("Standard");
@@ -78,6 +78,7 @@ namespace MyWorld
             river = Stream(path);
             land = new Land(road,path,river);
             Add("Úbočí a břehy",land.Geometry(),true);
+            if(!deferTownPaving) CompleteTownPaving(Array.Empty<MyWorldTownPaving.Frontage>());
             BuildRoad();
             BuildBrook();
             BuildEdges();
@@ -92,6 +93,13 @@ namespace MyWorld
             TrailStart = Mark("Pěšina u mostu",path.nodes[0].p,path.nodes[0].forward);
             TrailEnd = Mark("Pěšina pod vyhlídkou",path.Last.p,-path.Last.forward);
             Debug.Log("[MyWorld] "+Audit(road,path));
+        }
+        bool townPavingBuilt;
+        internal void CompleteTownPaving(IReadOnlyList<MyWorldTownPaving.Frontage> frontages)
+        {
+            if(townPavingBuilt)throw new InvalidOperationException("Town paving already built; don't duplicate colliders.");
+            Add("Náves | dlažba a vstupy",MyWorldTownPaving.Geometry(frontages),true);
+            townPavingBuilt=true;
         }
         Transform Mark(string label, Vector3 p, Vector3 along)
         {
@@ -405,7 +413,7 @@ namespace MyWorld
                     grid.Point(new Vector3(x,y,z),new Vector2(x/11,z/11));
                     if(i==0 || j==0) continue;
                     float mx=(xs[i-1]+x)*.5f,mz=(zs[j-1]+z)*.5f;
-                    if (Town(mx,mz) && (Mathf.Abs(mx)<5.8f || (mx>=-37 && mx<=-5.8f && mz>=-3 && mz<=27))) continue;
+                    if (Town(mx,mz)) continue; // flat flanks now tessellated by MyWorldTownPaving
                     int b=a-1,c=a-1-w,d=a-w;
                     if (mask[a]!=0 && mask[a]==mask[b] && mask[a]==mask[c] && mask[a]==mask[d]) continue;
                     float slope=Mathf.Max(Mathf.Abs(y-ys[b])/(x-xs[i-1]),Mathf.Abs(y-ys[d])/(z-zs[j-1]));
@@ -505,10 +513,6 @@ namespace MyWorld
         void BuildRoad()
         {
             Add("02 | souvislá vozovka a chodníky",RoadGeometry(road),true);
-            var plaza=new Batch();
-            plaza.Quad(XZ(-37,-3),XZ(-37,27),XZ(-5.8f,27),XZ(-5.8f,-3),Finish.Plaza,3);
-            Add("Náves | žulové kostky",plaza,true);
-
             var walk=new Batch();
             walk.Strip(path,k=>k.Side(-k.leftWidth),k=>k.Side(k.rightWidth),Finish.Trail,3.5f);
             Add("Podél potoka | pěšina",walk,true);
