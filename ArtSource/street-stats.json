@@ -1,0 +1,90 @@
+{
+  "Hostinec": {
+    "footprint": [
+      16,
+      10
+    ],
+    "blenderMin": [
+      -8.5929,
+      -6.6186,
+      0.0
+    ],
+    "blenderMax": [
+      8.5744,
+      5.6645,
+      11.892
+    ],
+    "tris": 20513,
+    "verts": 14357,
+    "materials": [
+      "MW_Architecture",
+      "MW_ArchGlass"
+    ]
+  },
+  "Pekarna": {
+    "footprint": [
+      10,
+      9
+    ],
+    "blenderMin": [
+      -5.5707,
+      -5.5657,
+      0.0
+    ],
+    "blenderMax": [
+      5.5935,
+      5.1645,
+      11.63
+    ],
+    "tris": 13228,
+    "verts": 8898,
+    "materials": [
+      "MW_Architecture",
+      "MW_ArchGlass"
+    ]
+  },
+  "Drogerie": {
+    "footprint": [
+      11,
+      9
+    ],
+    "blenderMin": [
+      -6.0516,
+      -5.2775,
+      0.0
+    ],
+    "blenderMax": [
+      6.0506,
+      5.1645,
+      12.426
+    ],
+    "tris": 9401,
+    "verts": 6485,
+    "materials": [
+      "MW_Architecture",
+      "MW_ArchGlass"
+    ]
+  },
+  "Dum": {
+    "footprint": [
+      10,
+      9
+    ],
+    "blenderMin": [
+      -5.5577,
+      -5.6655,
+      0.0
+    ],
+    "blenderMax": [
+      5.5573,
+      5.0707,
+      9.483
+    ],
+    "tris": 8059,
+    "verts": 5242,
+    "materials": [
+      "MW_Architecture",
+      "MW_ArchGlass"
+    ]
+  }
+}
