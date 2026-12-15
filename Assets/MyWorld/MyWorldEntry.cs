@@ -17,6 +17,8 @@ namespace MyWorld {
             surface=MyWorldSurface.Build(transform, deferTownPaving:true);
             BuildStreet();
             surface.CompleteTownPaving(Has("-legacyTownPaving") ? Array.Empty<MyWorldTownPaving.Frontage>() : frontages);
+            if (!Has("-graybox") && !Has("-legacyTownPaving") && !Has("-noTownFurniture"))
+                MyWorldTownFurniture.Build(surface,masonry,glass);
             if (!Has("-graybox")) MyWorldNature.Dress(surface);
             Physics.SyncTransforms();
             if(Has("-worldProof")) {

@@ -1,0 +1,69 @@
+{
+  "pins": "460d5c1",
+  "entryCount": 8,
+  "pieceCount": 7,
+  "pavedProbes": 4170,
+  "nearestRoadEdgeM": 0.217,
+  "nearestDoorBandM": 2.151,
+  "sidewalkFreeM": 1.667,
+  "nearestStructureM": 0.472,
+  "smallestPairM": 0.507,
+  "detail": [
+    {
+      "id": "bench-pump-side",
+      "road": 23.548,
+      "nearestDoor": "6_Radnice",
+      "doorClear": 6.09,
+      "nearestStructure": "8_Studna",
+      "structureClear": 2.184
+    },
+    {
+      "id": "bin-bench-side",
+      "road": 25.999,
+      "nearestDoor": "6_Radnice",
+      "doorClear": 6.055,
+      "nearestStructure": "8_Studna",
+      "structureClear": 3.965
+    },
+    {
+      "id": "lamp-north-west",
+      "road": 28.137,
+      "nearestDoor": "6_Radnice",
+      "doorClear": 7.572,
+      "nearestStructure": "6_Radnice",
+      "structureClear": 5.255
+    },
+    {
+      "id": "lamp-south-east",
+      "road": 10.255,
+      "nearestDoor": "6_Radnice",
+      "doorClear": 6.09,
+      "nearestStructure": "1_Pekarna",
+      "structureClear": 7.085
+    },
+    {
+      "id": "bench-south",
+      "road": 19.665,
+      "nearestDoor": "6_Radnice",
+      "doorClear": 8.425,
+      "nearestStructure": "1_Pekarna",
+      "structureClear": 8.314
+    },
+    {
+      "id": "lamp-bakery",
+      "road": 0.217,
+      "nearestDoor": "1_Pekarna",
+      "doorClear": 4.359,
+      "nearestStructure": "1_Pekarna",
+      "structureClear": 3.272
+    },
+    {
+      "id": "bin-bakery",
+      "road": 2.9,
+      "nearestDoor": "1_Pekarna",
+      "doorClear": 2.151,
+      "nearestStructure": "1_Pekarna",
+      "structureClear": 0.472
+    }
+  ]
+}
