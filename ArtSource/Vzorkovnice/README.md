@@ -33,3 +33,7 @@ První tři náhledy jsou ze studia v Blenderu, další přímo z Unity. Scény 
 
 - [Chodníky a vstupy](Nahledy/07-pristupy-unity.jpg), [radnice a náves](Nahledy/08-naves-unity.jpg). Předběžná obrazová reference z Unity: schody dosedají na dlažbu a vstup se dá dojít pěšky. V osmi přístupech prošla kontrola povrchu i chůze skutečným ovladačem. Samotné modely zatím označené „použité v playtestu“, nikoli schválené uživatelem.
 - [Nové modely, půdorysy a export](../TOWN2-KIT.md) · [Vymezení a testy dlažby](../TOWN-PAVING.md). Zdroje v [PodlesiSquare.blend](../PodlesiSquare.blend). Starší záběr ulice ponechávám jako historii před dotažením dlažby, ne jako vzor zeleného pásu před vstupem.
+
+## 5. Mobiliář návsi
+
+[Náves s lucernou a posezením v Unity](Nahledy/09-mobiliar-naves-unity.jpg) je první prověřené osazení, ne pravidlo pro pravidelný rozestup lamp. Zachovat místo u průchodů, měnit tvar podle ulice a sdílet litinu i dřevo. [Městské detaily](../FURNITURE-KIT.md) popisují modely, půdorysy, kolize a dva názorné druhy lamp; v této verzi nesvítí.
